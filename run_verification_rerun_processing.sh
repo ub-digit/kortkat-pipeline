@@ -15,10 +15,10 @@ if [ -f "$VENV_PATH" ]; then
 fi
 
 
-JOBS_PATH_BASE="/Users/xkumag/dev/kat-57-pipeline/jobs/phase2_verification_batch"
+JOBS_PATH_BASE="/Users/xkumag/dev/kat-57-pipeline/jobs/phase1_verification_batch"
 CURRENT_JOBS_PATH="${JOBS_PATH_BASE}${BATCH}"
 EXTRACT_DIR="${CURRENT_JOBS_PATH}/extract"
-ERROR_RERUN_PARSE_DIR="/Users/xkumag/dev/kat-57-pipeline/jobs/phase2_verification_error_rerun/parse"
+ERROR_RERUN_PARSE_DIR="/Users/xkumag/dev/kat-57-pipeline/jobs/phase1_verification_error_rerun/parse"
 
 
 # python3 process_requests.py /Users/xkumag/dev/kat-57-pipeline/jobs/phase1_verification_batch5/extract /Users/xkumag/dev/kat-57-pipeline/jobs/phase1_verification_error_rerun/parse -i /Users/xkumag/dev/kat-57-pipeline/jobs/phase1_verification_batch5/parse/fail -e /Users/xkumag/dev/kat-57-pipeline/jobs/phase1_verification_error_rerun/parse/success

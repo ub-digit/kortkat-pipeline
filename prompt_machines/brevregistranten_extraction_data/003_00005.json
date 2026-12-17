@@ -1,0 +1,17 @@
+{
+  "sender": {
+    "name": "Albert Einstein",
+    "date_of_birth": "1879-03-14",
+    "date_of_death": "1955-04-18",
+    "biography": "Theoretical physicist who developed the theory of relativity."
+  },
+  "recipient": {
+    "name": "Mileva Marić",
+    "date_of_birth": "1875-12-19",
+    "date_of_death": "1948-08-04",
+    "biography": "Serbian physicist and mathematician, and the first wife of Albert Einstein."
+  },
+  "number_of_letters": 42,
+  "section": "Special Collections - Box 12",
+  "years": [1897, 1898, 1899, 1900, 1901, 1902]
+}

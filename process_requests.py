@@ -31,7 +31,7 @@ def generate_content(client, model, generation_config, contents, model_error_fil
             return False
         else:
             print("Retrying...")
-            return generate_content(client, generation_config, contents, model_error_filename, retries-1)
+            return generate_content(client, model, generation_config, contents, model_error_filename, retries-1)
 
 
 def process_request(request, output_directory, model):
@@ -48,6 +48,8 @@ def process_request(request, output_directory, model):
     generation_config["system_instruction"] = request["request"]["systemInstruction"]["parts"][0]["text"]
     generation_config["tools"] = request["request"]["tools"]
     contents = request["request"]["contents"]
+
+    generation_config["max_output_tokens"] = 3000
 
     client = genai.Client(api_key=API_KEY)
 

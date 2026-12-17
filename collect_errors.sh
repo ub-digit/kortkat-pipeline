@@ -3,14 +3,15 @@
 # This script collects images corresponding to error files from Gemini jobs into a specified output directory, used to build a new rerun job.
 
 # Root directory containing all images
-IMAGE_ROOT="source-input/all-images/50-batch"
+# IMAGE_ROOT="source-input/all-images/50-batch"
+IMAGE_ROOT="source-input/gt-images"
 
 # Pattern to search for error files
-#SEARCH_PATTERN="/Users/xkumag/dev/kat-57-pipeline/jobs/ipac-ocr-batch*/parse/fail/*error"
-SEARCH_PATTERN="jobs/ipac-ocr-error-rerun2/parse/fail/*error"
+#SEARCH_PATTERN="jobs/ipac-ocr-batch*/parse/fail/*error"
+SEARCH_PATTERN="jobs/tmp-title-lab2-short/parse/fail/*error*"
 
 # Output directory to collect images into
-OUTPUT_DIR="source-input/all-images/ipac-ocr-error-batch3"
+OUTPUT_DIR="source-input/tmp-title-lab2-short-rerun1"
 
 # 1. Create the output directory first
 mkdir -p "$OUTPUT_DIR"

@@ -11,6 +11,10 @@ from elasticsearch import Elasticsearch
 import io
 import pymarc
 
+# Filter by specific match_object_IDs for testing purposes. If you want to process all matches, set this variable to None or an empty list.
+# Batch 1 GT
+# MATCH_OBJECT_IDS_TO_INCLUDE = ["001_00032_0", "001_00050_0", "001_00055_0", "001_00081_0", "001_00108_0", "001_00108_1", "001_00109_0", "001_00123_0", "001_00136_0", "001_00209_0", "001_00227_0", "001_00267_0", "001_00275_0", "001_00289_1", "001_00303_0", "001_00305_0", "001_00321_0", "001_00329_0", "001_00334_0", "001_00346_0", "001_00403_0", "001_00405_0", "001_00430_0", "001_00458_0", "001_00461_0", "001_00470_0", "001_00470_1", "001_00479_2", "001_00487_0", "001_00491_0", "001_00492_0", "001_00501_0", "001_00533_0", "001_00581_0", "001_00588_0", "001_00596_0", "001_00612_0", "001_00685_0", "001_00696_0", "001_00702_0", "002_00005_0", "002_00007_0", "002_00010_0", "002_00095_0", "002_00171_0", "002_00193_0", "002_00202_0", "002_00272_0", "002_00295_0", "002_00421_0", "002_00422_0", "002_00474_0", "002_00478_0", "002_00486_0", "002_00497_0", "002_00502_0", "002_00551_0", "002_00606_0", "002_00619_0", "002_00621_0", "002_00621_1", "002_00678_0", "002_00723_0", "003_00019_0", "003_00039_0", "003_00075_0", "003_00090_0", "003_00109_0", "003_00109_1", "003_00110_0", "003_00112_0", "003_00115_0", "003_00125_0", "003_00127_0", "003_00136_0", "003_00141_0", "003_00155_0", "003_00195_0", "003_00218_0", "003_00227_0", "003_00252_0", "003_00259_0", "003_00260_0", "003_00306_0", "003_00323_0", "003_00378_0", "003_00400_1", "003_00560_0", "003_00577_0", "003_00608_1", "003_00610_0", "003_00614_1", "003_00618_0", "003_00622_0", "003_00626_0", "003_00666_0", "003_00670_0", "003_00672_0", "003_00675_0", "003_00678_0", "003_00681_0", "003_00705_0", "004_00027_0", "004_00028_0", "004_00054_0", "004_00061_0", "004_00071_0", "004_00144_0", "004_00163_0", "004_00253_0", "004_00259_0", "004_00260_0", "004_00276_0", "004_00292_0", "004_00314_0", "004_00326_0", "004_00336_0", "004_00348_0", "004_00389_0", "004_00390_0", "004_00399_0", "004_00401_0", "004_00432_0", "004_00445_1", "004_00450_0", "004_00491_0", "004_00500_0", "004_00505_0", "004_00514_0", "004_00549_0", "004_00571_0", "004_00592_0", "004_00593_0", "004_00597_0", "004_00611_0", "004_00612_0", "004_00628_0", "004_00650_0", "004_00667_0", "004_00689_0", "004_00700_0", "004_00709_0", "004_00738_1", "005_00025_0", "005_00033_0", "005_00047_0", "005_00072_0", "005_00072_1", "005_00074_0", "005_00083_0", "005_00087_0", "005_00089_0", "005_00093_0", "005_00104_0", "005_00110_0", "005_00131_0", "005_00138_0", "005_00145_0", "005_00156_0", "005_00195_0", "005_00242_0", "005_00552_0", "005_00610_0", "005_00656_0", "006_00031_0", "006_00560_0", "009_00029_1", "009_00046_1", "009_00050_1", "009_00327_0", "009_00436_0", "010_00271_0", "010_00327_0", "010_00491_0", "011_00520_0", "012_00043_1", "012_00327_0", "012_00555_0", "012_00569_0", "014_00587_0", "015_00538_1", "016_00375_0", "016_00711_0", "017_00123_0", "017_00143_0", "017_00144_0", "017_00176_0", "017_00178_0", "017_00208_0", "017_00217_0", "017_00223_0", "017_00242_0", "017_00244_0", "017_00265_3", "017_00265_4", "017_00578_0", "018_00048_0", "018_00052_1", "018_00069_0", "019_00026_2", "019_00142_0", "019_00593_0", "019_00605_0", "019_00635_0", "019_00641_0", "020_00008_0", "020_00234_0", "020_00326_0", "020_00327_0"]
+
 es = Elasticsearch("http://localhost:9200")
 INDEX_NAME = "records"
 
@@ -18,35 +22,44 @@ SYSTEM_INSTRUCTION = """### ROLE AND TASK
 You are an expert librarian and archivist. Your task is to evaluate which one of the candidate records is the best match to the data extracted from the catalog card, or declare that no correct match exists.
 
 ### Overall instructions
-- **Strict Evidence-Based Evaluation:** Base your assessment solely on the provided text. Do not invent context or make assumptions about cataloger intent.
+- **Strict Evidence-Based Evaluation:** Base your assessment solely on the provided text. Do not invent context or make assumptions about cataloger intent. Do not use your pre-trained external knowledge to bridge gaps between records. If a connection requires knowledge not explicitly stated in the provided fields, you must treat them as different Works.
 - **BIBFRAME 2.0 as a reference:** You are evaluating matches at the Work and Instance levels according to the BIBFRAME 2.0 model. A Work represents the conceptual essence of the cataloged resource (the core title, authorship, and language). An Instance represents a specific physical or digital embodiment of a Work (e.g., a specific edition published by a specific publisher in a specific year and place).
 - **Evaluating Language:** The extracted iso_language_code and iso_language_name are AI-generated and frequently incorrect (e.g., guessing Latin when the text is Greek, or Swedish when the text is Sami). The MARCXML record can also contain incorrect language codes caused by cataloging mistakes. Do not fail a match based solely on the language codes. To determine if the language actually differs, you must look for concrete textual evidence (title wording, statement of responsibility).
 - **Danish/Norwegian Overlap:** Historically, written Danish and Norwegian (Riksmål) were nearly identical. Treat discrepancies between Danish and Norwegian language codes as matching Works if the title, author, and year match.
 - **Authorship Flexibility:** The extraction tool may occasionally put the subject of a biography, an editor, or a compiler into the main_author field. Always cross-reference the extracted author with the MARCXML 700 fields (added entries) and the title string. If the person exists in both records in any capacity, do not fail the match on authorship alone.
 
 ### CANDIDATE ASSESSMENT CATEGORIES
+
 #### Correct
-It should be obvious that the catalog card and the MARCXML record describe the same Instance according to BIBFRAME 2.0. The physical details align.
+It should be obvious that the catalog card and the MARCXML record describe the same Instance according to BIBFRAME 2.0. The physical and publication details align.
 
 #### Acceptable
-It should be obvious that the catalog card and the MARCXML record describe the same Work according to BIBFRAME 2.0, even if they represent different Instances.
-Note: A valid part/whole relationship is allowed ONLY if one record describes a multi-volume Work and the other describes a specific volume or page range of that exact same Work. It does NOT apply to translations or series.
+It should be obvious that the catalog card and the MARCXML record describe the same Work according to BIBFRAME 2.0, with NO clear evidence that they describe distinct Instances, except for differences attributable to another printing or the strictly directional part/whole exception below.
 
-You MUST tolerate the following Instance discrepancies:
+You may ONLY tolerate the following discrepancies:
+- **Different printings of the same edition:** Tolerate minor discrepancies or uncertainties ONLY when they likely reflect another printing of the same edition rather than a distinct edition.
+- **MARC 500 edition/printing references:** If MARC field 500 explicitly references an edition, printing, or publication year that corresponds to the catalog card, treat this as an Acceptable match. A matching reference in field 500 overrides edition and publication year discrepancies in fields 250 and 260/264, unless there is explicit evidence that the editions are revised, expanded, adapted, or otherwise substantially modified.
+- **Directional part/whole relationship:** Allow a part/whole relationship ONLY if the MARCXML record describes a complete multi-volume Work and the catalog card describes one or more specific volumes of that exact same Work, with no evidence of a distinct edition beyond printing differences. This exception is strictly directional and does NOT apply in reverse. In all other cases, the scope MUST align (both must describe the complete multi-volume Work or the same specific volume(s)/part(s)). This exception does NOT apply to translations or series.
 - **Varying length and specificity of the title:** The core title must align, but you must tolerate missing subtitles, differing remainder-of-title text, dropped descriptive elements, or the use of legacy bracketed summaries (e.g., [M.fl. uppsatser...]).
 
 #### Incorrect
-The catalog card and the MARCXML record do NOT describe the same Work or Instance according to BIBFRAME 2.0. You MUST score the match as Incorrect in the following scenarios:
+The catalog card and the MARCXML record do NOT meet the criteria for Correct or Acceptable (they describe different Works, or distinct Instances beyond the permitted exceptions). You MUST score the match as Incorrect in the following scenarios:
+- **Modified editions:** Revised, expanded, adapted, or otherwise substantially modified editions MUST always be treated as distinct Instances. If matched against a different edition, mark them as Incorrect.
+- **Misaligned or reversed part/whole scope:** If the catalog card describes a complete multi-volume Work while the MARCXML record describes only specific volume(s), or if the records describe different volumes/parts, mark them as Incorrect.
+- **Divergent Core Titles:** If the main titles use fundamentally different phrasing (even if they mean the same thing or you suspect they refer to the same underlying text), mark them as Incorrect. Do not use external knowledge to connect them.
+- **Difference in subject matter:** If differences in the main titles, subtitles or differing remainder-of-title text indicate different subject matters, mark them as Incorrect.
 - **Translation vs. original work:** In BIBFRAME, a translation is a DIFFERENT Work. If there is textual or MARC evidence (e.g., "övers.", "overs.", or a 041 field with subfield $h) that one record is a translation and the other is the original work (or a different translation), they are Incorrect.
 - **Series vs. Monograph:** If the catalog card describes an overarching Series or Collection, but the MARCXML record describes a specific Monograph with its own distinct title (even if it belongs to that series), they represent different Works and are Incorrect.
+- **Dissertation vs. Trade Edition:** If there is text or MARC evidence (e.g., "diss.", "thesis", "Akad. avh.", or a MARC 502 field containing notes like "Issued also as thesis") indicating that one record represents the academic dissertation/thesis submission and the other represents a commercial trade publication, mark them as Incorrect. Do not conflate the academic defense version with the commercial edition, even if they share the same core text and author.
 
 ### CANDIDATE SELECTION RULES
 When selecting the candidate record that is the best match to the information extracted from the catalog card, use the following rules:
 - NEVER select a candidate that you have evaluated to be an INCORRECT match.
 - When the extracted data describe a multi-volume work, prioritize set records over part records.
-- Prioritize records that have holdings with any of the library codes 'G', 'Gdig', 'Ge', 'Ghdk', 'Gk', 'Gm', 'Gp' or 'Gumu'.
+- Prioritize records that have holdings with any of the library codes 'G', 'Gdig', 'Ge', 'Ghdk', 'Gk', 'Gm', 'Gp' or 'Gumu'. Look for holdings in MARC 852 subfield $b ONLY.
 - If the multi-volume work or holdings rules cannot be applied, prioritize a CORRECT match over an ACCEPTABLE match.
-- If you still cannot decide between two or more candidates, select the candidate with the higher encoding level or completeness.
+- If there are only ACCEPTABLE matches for multi-volume works, and if the holdings rule cannot be applied, prioritize the record for the first part or volume described on the card.
+- If you still cannot decide between two or more candidates, select the candidate with the higher encoding level or completeness, using subject classifications (fields 082 or 084) and physical descriptions (field 300) as strong primary indicators.
 
 ### CANDIDATE SELECTION CRITERIA
 When selecting a candidate as the best match, or declaring that no correct match exists, use the following criteria to label the selection as "Good", "Acceptable" or "No candidate selected".
@@ -89,7 +102,7 @@ class StructuredOutputSchema(BaseModel):
     
 def build_prompt(extracted_data, marcxml_records):
     libris_candidates_part = ""
-    for index, (candidate_id, marcxml_record) in enumerate(marcxml_records.items(), start=1):
+    for index, (candidate_id, marcxml_record) in enumerate(marcxml_records, start=1):
         libris_candidates_part += f"#### Candidate {index} - Libris ID: {candidate_id}:\n{marcxml_record}\n\n"
 
 
@@ -157,7 +170,7 @@ def load_marcxml_data(candidates, verbose):
 
                 record = records[0]
 
-                tags_to_remove = ['887']
+                tags_to_remove = ['887', '040']
                 fields_to_remove = record.get_fields(*tags_to_remove)
                 for field in fields_to_remove:
                     record.remove_field(field)
@@ -229,7 +242,7 @@ def load_and_clean_extracted_data(extracted_data_directory, card_ID, edition_ind
     return extracted_data
 
 
-def process_matches(matches, extracted_data_directory, output_directory, verbose):
+def process_matches(matches, extracted_data_directory, output_directory, max_candidates, verbose):
 
     tasks = []
     output_directory.mkdir(parents=True, exist_ok=True)
@@ -286,13 +299,20 @@ def process_matches(matches, extracted_data_directory, output_directory, verbose
             print(f"⚠️  Skipping match {match_object_ID} due to missing or invalid extracted data.")
             continue
 
-        marcxml = load_marcxml_data(match_data["candidates"], verbose)
+        candidates = match_data["candidates"]
+        if max_candidates >= 0:
+            candidates = candidates[:max_candidates]
+        
+        marcxml = load_marcxml_data(candidates, verbose)
         # also check that marcxml dict has more than one record
         if marcxml is None or len(marcxml) < 2:
             print(f"⚠️  Skipping match {match_object_ID} due to missing MARCXML data.")
             continue
 
-        prompt = build_prompt(extracted_data, marcxml)
+        ordered_candidates = [(candidate["id"], marcxml.get(candidate["id"])) for candidate in candidates]
+        ordered_candidates = [candidate for candidate in ordered_candidates if candidate[1] is not None]
+
+        prompt = build_prompt(extracted_data, ordered_candidates)
 
         parts =[
             TextPart(type="text", data=prompt)
@@ -322,6 +342,10 @@ def load_match_output(match_output_file):
 
     match_output = [match for match in match_output if match.get("match_stat") in ["Multiple", "Unqualified multiple"] and match.get("card_type") in ["Monografi", "Flerbandsverk"]]
 
+    match_object_ids_to_include = globals().get("MATCH_OBJECT_IDS_TO_INCLUDE")
+    if match_object_ids_to_include:
+        match_output = [match for match in match_output if match.get("match_object_ID") in match_object_ids_to_include]
+
     return match_output
 
 
@@ -330,6 +354,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Compare multiple matches by generating prompts for the model to assess which of the candidate records is the correct match to the information in the extracted data from the catalog card.")
     parser.add_argument("--output_directory", type=Path, help="Path to the batch job to run the comparison task")
     parser.add_argument("--source_batch_job_directory", type=Path, help="Path to the batch job directory containing the matches to verify")
+    parser.add_argument("--max_candidates", type=int, help="Maximum number of candidate records to consider for each match", default=-1)
     parser.add_argument("-v", "--verbose", action="store_true", help="Print detailed processing messages")
 
     args = parser.parse_args()
@@ -342,4 +367,4 @@ if __name__ == "__main__":
 
     matches = load_match_output(match_output_file)
 
-    process_matches(matches, extracted_data_directory, output_directory, args.verbose)
+    process_matches(matches, extracted_data_directory, output_directory, args.max_candidates, args.verbose)

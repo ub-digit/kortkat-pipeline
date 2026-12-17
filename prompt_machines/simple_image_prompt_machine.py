@@ -68,8 +68,8 @@ def process_directory(input_directory, output_directory, start_index, end_index,
 if __name__ == "__main__":
     
     parser = argparse.ArgumentParser(description="Process images in a directory.")
-    parser.add_argument("input_directory", type=Path, help="Path to the image directory")
-    parser.add_argument("output_directory", type=Path, help="Path to where to put the json output")
+    parser.add_argument("--input_directory", type=Path, help="Path to the image directory")
+    parser.add_argument("--output_directory", type=Path, help="Path to where to put the json output")
     parser.add_argument("--start_index", type=int, default=0, help="Starting index of images to process")
     parser.add_argument("--end_index", type=int, default=-1, help="Ending index of images to process (-1 for all)")
     parser.add_argument("-v", "--verbose", action="store_true", help="Print detailed processing messages")
